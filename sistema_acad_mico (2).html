@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Académico</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen py-6 px-4 sm:px-6 lg:px-8">
+
+    <!-- Contenedor principal -->
+    <div class="max-w-6xl mx-auto space-y-6">
+
+        <!-- Encabezado -->
+        <header class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 pb-2 border-b border-slate-200">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Sistema Académico</h1>
+                <p class="text-sm sm:text-base text-slate-500 mt-1">
+                    Registro y evaluación de estudiantes (asistencia mínima 75%, aprobación con 7.00)
+                </p>
+            </div>
+            <div class="text-xs font-medium text-slate-500 bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-sm w-fit">
+                Evaluación continua
+            </div>
+        </header>
+
+        <!-- Tarjetas de resumen KPI -->
+        <section aria-label="Resumen de estudiantes" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col items-center justify-center text-center">
+                <span id="kpi-total" class="text-3xl font-bold text-blue-700 tabular-nums">0</span>
+                <span class="text-sm font-medium text-slate-500 mt-1">Total de estudiantes</span>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col items-center justify-center text-center">
+                <span id="kpi-aprobados" class="text-3xl font-bold text-emerald-700 tabular-nums">0</span>
+                <span class="text-sm font-medium text-slate-500 mt-1">Aprobados</span>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col items-center justify-center text-center">
+                <span id="kpi-reprobados" class="text-3xl font-bold text-rose-700 tabular-nums">0</span>
+                <span class="text-sm font-medium text-slate-500 mt-1">Reprobados</span>
+            </div>
+        </section>
+
+        <!-- Tarjeta del Formulario -->
+        <section class="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4">Ingresar datos del estudiante</h2>
+
+            <!-- Alerta dinámica para recuperación o validación -->
+            <div id="alert-box" class="hidden mb-5 p-4 rounded-lg border text-sm font-medium flex items-start gap-3" role="alert">
+                <svg id="alert-icon" class="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+                <span id="alert-message"></span>
+            </div>
+
+            <form id="student-form" novalidate class="space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Nombre -->
+                    <div>
+                        <label for="nombre" class="block text-sm font-medium text-slate-700 mb-1">Nombre</label>
+                        <input
+                            id="nombre"
+                            name="nombre"
+                            type="text"
+                            required
+                            placeholder="Ej. Ana"
+                            class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                        >
+                    </div>
+
+                    <!-- Apellido -->
+                    <div>
+                        <label for="apellido" class="block text-sm font-medium text-slate-700 mb-1">Apellido</label>
+                        <input
+                            id="apellido"
+                            name="apellido"
+                            type="text"
+                            required
+                            placeholder="Ej. Pérez"
+                            class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                        >
+                    </div>
+
+                    <!-- Nota medio ciclo -->
+                    <div>
+                        <label for="nota_medio_ciclo" class="block text-sm font-medium text-slate-700 mb-1">Nota de medio ciclo (0-10)</label>
+                        <input
+                            id="nota_medio_ciclo"
+                            name="nota_medio_ciclo"
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            max="10"
+                            required
+                            placeholder="Ej. 8.50"
+                            class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                        >
+                    </div>
+
+                    <!-- Nota fin de ciclo -->
+                    <div>
+                        <label for="nota_fin_ciclo" class="block text-sm font-medium text-slate-700 mb-1">Nota de fin de ciclo (0-10)</label>
+                        <input
+                            id="nota_fin_ciclo"
+                            name="nota_fin_ciclo"
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            max="10"
+                            required
+                            placeholder="Ej. 9.00"
+                            class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                        >
+                    </div>
+
+                    <!-- Puntaje de asistencia -->
+                    <div>
+                        <label for="puntaje_asistencia" class="block text-sm font-medium text-slate-700 mb-1">Puntaje de asistencia (0-100)</label>
+                        <input
+                            id="puntaje_asistencia"
+                            name="puntaje_asistencia"
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            max="100"
+                            required
+                            placeholder="Ej. 90"
+                            class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                        >
+                    </div>
+
+                    <!-- Nota de recuperación (dinámico) -->
+                    <div id="recuperacion-container" class="hidden">
+                        <label for="nota_recuperacion" class="block text-sm font-medium text-amber-800 mb-1">Nota de recuperación (0-10)</label>
+                        <input
+                            id="nota_recuperacion"
+                            name="nota_recuperacion"
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            max="10"
+                            placeholder="Ej. 9.00"
+                            class="w-full rounded-lg border border-amber-400 bg-amber-50/40 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition"
+                        >
+                    </div>
+                </div>
+
+                <!-- Botones de acción -->
+                <div class="flex flex-col sm:flex-row gap-3 pt-1">
+                    <button
+                        id="btn-submit"
+                        type="submit"
+                        class="inline-flex items-center justify-center rounded-lg bg-blue-700 hover:bg-blue-800 active:bg-blue-900 text-white font-semibold text-sm px-5 py-2.5 shadow-sm transition cursor-pointer"
+                    >
+                        Agregar estudiante
+                    </button>
+                    <button
+                        id="btn-clear"
+                        type="button"
+                        class="inline-flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 font-semibold text-sm px-5 py-2.5 border border-slate-200 transition cursor-pointer"
+                    >
+                        Limpiar formulario / Agregar otro
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Tarjeta de Tabla de Resultados -->
+        <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-5 sm:p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <h2 class="text-lg font-semibold text-slate-900">Resultados registrados</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Historial completo de evaluaciones en esta sesión</p>
+                </div>
+                <button
+                    id="btn-reset"
+                    type="button"
+                    class="inline-flex items-center justify-center rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-semibold text-sm px-4 py-2 transition cursor-pointer w-fit"
+                >
+                    Reiniciar lista
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-slate-50 text-slate-600 uppercase text-xs font-semibold tracking-wider border-b border-slate-200">
+                        <tr>
+                            <th class="px-4 py-3.5 whitespace-nowrap">Estudiante</th>
+                            <th class="px-4 py-3.5 whitespace-nowrap text-right">Medio Ciclo</th>
+                            <th class="px-4 py-3.5 whitespace-nowrap text-right">Fin de Ciclo</th>
+                            <th class="px-4 py-3.5 whitespace-nowrap text-right">Asistencia (%)</th>
+                            <th class="px-4 py-3.5 whitespace-nowrap text-right">Recuperación</th>
+                            <th class="px-4 py-3.5 whitespace-nowrap text-right">Promedio Final</th>
+                            <th class="px-4 py-3.5 whitespace-nowrap text-center">Estado</th>
+                            <th class="px-4 py-3.5 min-w-[220px]">Motivo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="results-tbody" class="divide-y divide-slate-200">
+                        <tr id="empty-row">
+                            <td colspan="8" class="px-4 py-10 text-center text-slate-500">
+                                Aún no hay estudiantes registrados. Completa el formulario para comenzar.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Lógica del Sistema Académico -->
+    <script>
+        /**
+         * Estado en memoria de la aplicación.
+         * No utiliza almacenamiento externo ni archivos locales.
+         */
+        let estudiantes = [];
+        let requiereRecuperacion = false;
+
+        // Referencias a elementos del DOM
+        const form = document.getElementById('student-form');
+        const inputNombre = document.getElementById('nombre');
+        const inputApellido = document.getElementById('apellido');
+        const inputMedio = document.getElementById('nota_medio_ciclo');
+        const inputFin = document.getElementById('nota_fin_ciclo');
+        const inputAsistencia = document.getElementById('puntaje_asistencia');
+        const recContainer = document.getElementById('recuperacion-container');
+        const inputRecuperacion = document.getElementById('nota_recuperacion');
+
+        const btnSubmit = document.getElementById('btn-submit');
+        const btnClear = document.getElementById('btn-clear');
+        const btnReset = document.getElementById('btn-reset');
+
+        const alertBox = document.getElementById('alert-box');
+        const alertMessage = document.getElementById('alert-message');
+
+        const kpiTotal = document.getElementById('kpi-total');
+        const kpiAprobados = document.getElementById('kpi-aprobados');
+        const kpiReprobados = document.getElementById('kpi-reprobados');
+        const resultsTbody = document.getElementById('results-tbody');
+
+        /**
+         * Muestra una alerta visual en el formulario.
+         * @param {string} message - Texto a mostrar.
+         * @param {'warning'|'error'|'success'} type - Tipo de estilo visual.
+         */
+        function showAlert(message, type = 'warning') {
+            alertBox.classList.remove(
+                'hidden',
+                'bg-amber-50', 'border-amber-300', 'text-amber-800',
+                'bg-rose-50', 'border-rose-300', 'text-rose-800',
+                'bg-emerald-50', 'border-emerald-300', 'text-emerald-800'
+            );
+
+            if (type === 'warning') {
+                alertBox.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-800');
+            } else if (type === 'error') {
+                alertBox.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-800');
+            } else {
+                alertBox.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-800');
+            }
+
+            alertMessage.textContent = message;
+        }
+
+        /**
+         * Oculta la caja de alertas.
+         */
+        function hideAlert() {
+            alertBox.classList.add('hidden');
+            alertMessage.textContent = '';
+        }
+
+        /**
+         * Limpia el formulario y restablece el estado de recuperación.
+         */
+        function resetFormState() {
+            form.reset();
+            requiereRecuperacion = false;
+            recContainer.classList.add('hidden');
+            inputRecuperacion.required = false;
+            btnSubmit.textContent = 'Agregar estudiante';
+            hideAlert();
+            inputNombre.focus();
+        }
+
+        /**
+         * Actualiza los contadores KPI en la parte superior.
+         */
+        function updateKPIs() {
+            const total = estudiantes.length;
+            const aprobados = estudiantes.filter((e) => e.estado === 'Aprobado').length;
+            const reprobados = total - aprobados;
+
+            kpiTotal.textContent = String(total);
+            kpiAprobados.textContent = String(aprobados);
+            kpiReprobados.textContent = String(reprobados);
+        }
+
+        /**
+         * Escapa caracteres HTML para evitar inyección en la tabla.
+         * @param {string} text
+         * @returns {string}
+         */
+        function escapeHTML(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        /**
+         * Renderiza todas las filas de resultados en la tabla.
+         */
+        function renderTable() {
+            if (estudiantes.length === 0) {
+                resultsTbody.innerHTML = `
+                    <tr id="empty-row">
+                        <td colspan="8" class="px-4 py-10 text-center text-slate-500">
+                            Aún no hay estudiantes registrados. Completa el formulario para comenzar.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            resultsTbody.innerHTML = estudiantes.map((e) => {
+                const badgeClass = e.estado === 'Aprobado'
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                    : 'bg-rose-100 text-rose-800 border-rose-200';
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="px-4 py-3 font-medium text-slate-900 whitespace-nowrap">${escapeHTML(e.nombre)} ${escapeHTML(e.apellido)}</td>
+                        <td class="px-4 py-3 text-right tabular-nums text-slate-700">${e.notaMedio.toFixed(2)}</td>
+                        <td class="px-4 py-3 text-right tabular-nums text-slate-700">${e.notaFin.toFixed(2)}</td>
+                        <td class="px-4 py-3 text-right tabular-nums text-slate-700">${e.asistencia.toFixed(2)}%</td>
+                        <td class="px-4 py-3 text-right tabular-nums text-slate-700">${e.notaRecuperacion !== null ? e.notaRecuperacion.toFixed(2) : 'N/A'}</td>
+                        <td class="px-4 py-3 text-right tabular-nums font-semibold text-slate-900">${e.promedioFinal}</td>
+                        <td class="px-4 py-3 text-center whitespace-nowrap">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeClass}">
+                                ${e.estado}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 text-slate-600">${escapeHTML(e.motivo)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Maneja el envío del formulario aplicando exactamente el algoritmo solicitado.
+         */
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            hideAlert();
+
+            const nombre = inputNombre.value.trim();
+            const apellido = inputApellido.value.trim();
+            const notaMedio = parseFloat(inputMedio.value);
+            const notaFin = parseFloat(inputFin.value);
+            const asistencia = parseFloat(inputAsistencia.value);
+
+            // Validación básica de campos requeridos y rangos
+            if (!nombre || !apellido) {
+                showAlert('Por favor, ingresa el nombre y el apellido del estudiante.', 'error');
+                return;
+            }
+            if (Number.isNaN(notaMedio) || notaMedio < 0 || notaMedio > 10) {
+                showAlert('La nota de medio ciclo debe estar entre 0 y 10.', 'error');
+                inputMedio.focus();
+                return;
+            }
+            if (Number.isNaN(notaFin) || notaFin < 0 || notaFin > 10) {
+                showAlert('La nota de fin de ciclo debe estar entre 0 y 10.', 'error');
+                inputFin.focus();
+                return;
+            }
+            if (Number.isNaN(asistencia) || asistencia < 0 || asistencia > 100) {
+                showAlert('El puntaje de asistencia debe estar entre 0 y 100.', 'error');
+                inputAsistencia.focus();
+                return;
+            }
+
+            // Regla 1: Filtro de asistencia (< 75%)
+            if (asistencia < 75) {
+                estudiantes.push({
+                    nombre,
+                    apellido,
+                    notaMedio,
+                    notaFin,
+                    asistencia,
+                    notaRecuperacion: null,
+                    promedioFinal: 'N/A',
+                    estado: 'Reprobado',
+                    motivo: 'El estudiante reprueba por falta',
+                });
+                updateKPIs();
+                renderTable();
+                resetFormState();
+                return;
+            }
+
+            // Regla 2: Cálculo de promedio de ciclo
+            const promedioCiclo = (notaMedio + notaFin) / 2;
+
+            if (promedioCiclo < 4) {
+                estudiantes.push({
+                    nombre,
+                    apellido,
+                    notaMedio,
+                    notaFin,
+                    asistencia,
+                    notaRecuperacion: null,
+                    promedioFinal: promedioCiclo.toFixed(2),
+                    estado: 'Reprobado',
+                    motivo: 'El estudiante reprueba por notas',
+                });
+                updateKPIs();
+                renderTable();
+                resetFormState();
+                return;
+            }
+
+            if (promedioCiclo >= 7) {
+                estudiantes.push({
+                    nombre,
+                    apellido,
+                    notaMedio,
+                    notaFin,
+                    asistencia,
+                    notaRecuperacion: null,
+                    promedioFinal: promedioCiclo.toFixed(2),
+                    estado: 'Aprobado',
+                    motivo: 'El estudiante aprueba con nota de medio ciclo y fin de ciclo',
+                });
+                updateKPIs();
+                renderTable();
+                resetFormState();
+                return;
+            }
+
+            // Caso recuperación: 4 <= promedioCiclo < 7
+            if (!requiereRecuperacion || inputRecuperacion.value.trim() === '') {
+                requiereRecuperacion = true;
+                recContainer.classList.remove('hidden');
+                inputRecuperacion.required = true;
+                btnSubmit.textContent = 'Evaluar con recuperación';
+                showAlert(
+                    `El estudiante debe dar la prueba de recuperación (Promedio de ciclo: ${promedioCiclo.toFixed(2)}). Ingresa la nota de recuperación para finalizar.`,
+                    'warning'
+                );
+                inputRecuperacion.focus();
+                return;
+            }
+
+            const notaRecuperacion = parseFloat(inputRecuperacion.value);
+            if (Number.isNaN(notaRecuperacion) || notaRecuperacion < 0 || notaRecuperacion > 10) {
+                showAlert('La nota de recuperación debe estar entre 0 y 10.', 'error');
+                inputRecuperacion.focus();
+                return;
+            }
+
+            const promedioRecuperacion = (promedioCiclo + notaRecuperacion) / 2;
+            const estado = promedioRecuperacion >= 7 ? 'Aprobado' : 'Reprobado';
+            const motivo = promedioRecuperacion >= 7
+                ? 'El estudiante aprueba con el examen de recuperación'
+                : 'El estudiante reprueba por notas con examen de recuperación';
+
+            estudiantes.push({
+                nombre,
+                apellido,
+                notaMedio,
+                notaFin,
+                asistencia,
+                notaRecuperacion,
+                promedioFinal: promedioRecuperacion.toFixed(2),
+                estado,
+                motivo,
+            });
+
+            updateKPIs();
+            renderTable();
+            resetFormState();
+        });
+
+        // Botón "Limpiar formulario / Agregar otro"
+        btnClear.addEventListener('click', resetFormState);
+
+        // Botón "Reiniciar lista"
+        btnReset.addEventListener('click', () => {
+            estudiantes = [];
+            updateKPIs();
+            renderTable();
+            resetFormState();
+        });
+    </script>
+</body>
+</html>
